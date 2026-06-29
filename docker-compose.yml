@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: pressdesk-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pressdesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pressdesk_secure_pwd}
+      POSTGRES_DB: ${POSTGRES_DB:-pressdesk_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Port 5432 is kept private within the docker bridge network for security.
+    # Expose here if direct SQL client access on the LAN is required:
+    # ports:
+    #   - "5432:5432"
+
+  app:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: pressdesk-api
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-pressdesk}:${POSTGRES_PASSWORD:-pressdesk_secure_pwd}@db:5432/${POSTGRES_DB:-pressdesk_db}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-jwt_pressdesk_secret_key_987}
+      PORT: 4000
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_started
+
+volumes:
+  postgres_data:

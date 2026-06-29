@@ -1,0 +1,230 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  Admin
+  Manager
+  Sales
+  Designer
+  Production
+  Finance
+}
+
+enum CustomerTag {
+  Corporate
+  SME
+  Government
+  Event
+  SportsClub
+}
+
+enum QuotationStatus {
+  Draft
+  Sent
+  Approved
+  Converted
+}
+
+enum Priority {
+  Low
+  Medium
+  High
+}
+
+enum JobStatus {
+  New
+  Awaiting_Design       @map("Awaiting Design")
+  Design_in_Progress    @map("Design in Progress")
+  Awaiting_Approval     @map("Awaiting Approval")
+  Approved
+  Printing
+  Cutting
+  Finishing
+  Ready_for_Pickup      @map("Ready for Pickup")
+  Delivered
+}
+
+enum MaterialCategory {
+  Banner
+  Vinyl
+  Ink
+  HeatTransfer
+  TShirts
+  Mugs
+  Other
+}
+
+enum TransactionType {
+  in
+  out
+  wastage
+}
+
+enum MachineType {
+  LargeFormatPrinter
+  HeatPress
+  ContourCutter
+}
+
+enum MachineStatus {
+  Running
+  Idle
+  Fault
+  Maintenance
+}
+
+enum MachineLogType {
+  fault
+  maintenance
+  downtime
+}
+
+enum DispatchMethod {
+  Pickup
+  Delivery
+}
+
+enum DispatchStatus {
+  Pending
+  Ready
+  Delivered
+}
+
+model User {
+  id                  String                @id @default(uuid())
+  name                String
+  email               String                @unique
+  passwordHash        String
+  role                Role
+  errors              Int                   @default(0)
+  createdAt           DateTime              @default(now())
+  assignedJobs        Job[]
+  statusChanges       JobStatusHistory[]
+  materialTransactions MaterialTransaction[]
+}
+
+model Customer {
+  id            String      @id
+  name          String
+  contactPerson String
+  phone         String
+  email         String
+  tag           CustomerTag
+  createdAt     DateTime    @default(now())
+  quotations    Quotation[]
+  jobs          Job[]
+  invoices      Invoice[]
+  dispatches    Dispatch[]
+}
+
+model Quotation {
+  id         String          @id
+  customerId String
+  customer   Customer        @relation(fields: [customerId], references: [id])
+  items      String          // Store items description
+  total      Float
+  status     QuotationStatus
+  createdAt  DateTime        @default(now())
+}
+
+model Job {
+  id              String                @id
+  customerId      String
+  customer        Customer              @relation(fields: [customerId], references: [id])
+  title           String
+  specs           String
+  assignedStaffId String
+  assignedStaff   User                  @relation(fields: [assignedStaffId], references: [id])
+  deadline        DateTime
+  priority        Priority
+  status          JobStatus
+  createdAt       DateTime              @default(now())
+  statusHistory   JobStatusHistory[]
+  invoices        Invoice[]
+  materialTx      MaterialTransaction[]
+  dispatches      Dispatch[]
+}
+
+model JobStatusHistory {
+  id              String   @id @default(uuid())
+  jobId           String
+  job             Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  fromStatus      String
+  toStatus        String
+  changedByUserId String
+  changedByUser   User     @relation(fields: [changedByUserId], references: [id])
+  changedAt       DateTime @default(now())
+}
+
+model Invoice {
+  id         String   @id
+  jobId      String
+  job        Job      @relation(fields: [jobId], references: [id])
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  amount     Float
+  paid       Float
+  createdAt  DateTime @default(now())
+}
+
+model Material {
+  id           String               @id
+  name         String
+  category     MaterialCategory
+  unit         String
+  stock        Float
+  reorderLevel Float
+  costPerUnit  Float
+  transactions MaterialTransaction[]
+}
+
+model MaterialTransaction {
+  id              String          @id
+  materialId      String
+  material        Material        @relation(fields: [materialId], references: [id])
+  type            TransactionType
+  qty             Float
+  jobId           String?
+  job             Job?            @relation(fields: [jobId], references: [id])
+  note            String
+  createdByUserId String
+  createdByUser   User            @relation(fields: [createdByUserId], references: [id])
+  createdAt       DateTime        @default(now())
+}
+
+model Machine {
+  id              String        @id
+  name            String
+  type            MachineType
+  status          MachineStatus
+  totalHours      Float
+  lastMaintenance DateTime
+  nextMaintenance DateTime
+  logs            MachineLog[]
+}
+
+model MachineLog {
+  id        String         @id @default(uuid())
+  machineId String
+  machine   Machine        @relation(fields: [machineId], references: [id])
+  type      MachineLogType
+  note      String
+  createdAt DateTime       @default(now())
+}
+
+model Dispatch {
+  id         String         @id
+  jobId      String
+  job        Job            @relation(fields: [jobId], references: [id])
+  customerId String
+  customer   Customer       @relation(fields: [customerId], references: [id])
+  method     DispatchMethod
+  status     DispatchStatus
+  date       DateTime
+}

@@ -1,0 +1,205 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+/* =========================================================
+   PRESSDESK — design tokens & shared components
+   Palette: paper #F1F2EE / ink #17181C / surface #FFFFFF
+            press-blue #2D3A8C / proof-amber #E2962F
+            registered-teal #2B9C82 / voided-coral #D6455C / slate #757B82
+   Type: Archivo (display/labels) + Inter (body) + IBM Plex Mono (data/ids)
+   ========================================================= */
+
+:root{
+  --paper:#F1F2EE;
+  --ink:#17181C;
+  --surface:#FFFFFF;
+  --line:#DEE0DA;
+  --press-blue:#2D3A8C;
+  --press-blue-dark:#1B2150;
+  --proof-amber:#E2962F;
+  --registered-teal:#2B9C82;
+  --voided-coral:#D6455C;
+  --slate:#757B82;
+}
+
+html,body{ background:var(--paper); color:var(--ink); }
+body{ font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+.font-display{ font-family:'Archivo',sans-serif; }
+.font-mono{ font-family:'IBM Plex Mono',monospace; }
+
+/* ---------- eyebrow / label ---------- */
+.eyebrow{
+  font-family:'Archivo',sans-serif;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  font-size:.7rem;
+  color:var(--slate);
+  display:flex;
+  align-items:center;
+  gap:.4rem;
+}
+.eyebrow .regmark{ width:12px; height:12px; flex-shrink:0; }
+
+/* ---------- registration mark icon (signature motif) ---------- */
+.regmark{
+  display:inline-block;
+}
+.regmark svg{ width:100%; height:100%; display:block; }
+
+/* ---------- sidebar ---------- */
+#sidebar-root{
+  position:fixed; top:0; left:0; bottom:0; width:15rem;
+  background:var(--press-blue-dark);
+  color:#C9CCE8;
+  display:flex; flex-direction:column;
+  z-index:40;
+}
+.brand{
+  display:flex; align-items:center; gap:.6rem;
+  padding:1.4rem 1.25rem 1.1rem;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.brand .regmark{ width:22px; height:22px; color:#7C86D6; }
+.brand-word{
+  font-family:'Archivo',sans-serif; font-weight:800; letter-spacing:.02em;
+  font-size:1.05rem; color:#fff;
+}
+.brand-sub{ font-size:.62rem; color:#8088c0; letter-spacing:.14em; text-transform:uppercase; margin-top:1px;}
+
+.nav-link{
+  display:flex; align-items:center; gap:.75rem;
+  padding:.65rem 1.25rem;
+  font-size:.84rem; font-weight:500;
+  color:#AEB3DE;
+  border-left:3px solid transparent;
+  transition:background .15s,color .15s;
+}
+.nav-link:hover{ background:rgba(255,255,255,.05); color:#fff; }
+.nav-link.active{
+  background:rgba(255,255,255,.08);
+  color:#fff;
+  border-left-color:var(--proof-amber);
+}
+.nav-link svg{ width:17px; height:17px; flex-shrink:0; }
+.nav-section-label{
+  font-family:'Archivo',sans-serif; font-size:.64rem; letter-spacing:.14em;
+  text-transform:uppercase; color:#5C63A0; padding:1.1rem 1.25rem .35rem;
+}
+
+/* ---------- topbar ---------- */
+#topbar-root{
+  position:sticky; top:0; z-index:30;
+  background:var(--paper);
+  border-bottom:1px solid var(--line);
+  padding:1.1rem 1.75rem;
+  display:flex; align-items:center; justify-content:space-between;
+  backdrop-filter:blur(2px);
+}
+.page-title{ font-family:'Archivo',sans-serif; font-weight:800; font-size:1.3rem; letter-spacing:-.01em; }
+.page-sub{ font-size:.8rem; color:var(--slate); margin-top:1px; }
+
+/* ---------- generic card / surface ---------- */
+.panel{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:.5rem;
+}
+.stat-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:.5rem;
+  padding:1.1rem 1.2rem;
+  position:relative;
+  overflow:hidden;
+}
+.stat-card .stat-num{ font-family:'Archivo',sans-serif; font-weight:800; font-size:1.85rem; line-height:1; }
+.stat-card .stat-label{ font-size:.72rem; color:var(--slate); margin-top:.35rem; font-weight:500;}
+
+/* ---------- status pill ---------- */
+.pill{
+  display:inline-flex; align-items:center; gap:.35rem;
+  font-size:.68rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+  padding:.22rem .55rem; border-radius:99px;
+}
+.pill::before{ content:''; width:6px; height:6px; border-radius:99px; background:currentColor; }
+.pill-slate{ background:#EFEFEC; color:#5C616B; }
+.pill-amber{ background:#FBF0DC; color:#9A5F12; }
+.pill-teal{ background:#DEF3EC; color:#1C7A63; }
+.pill-coral{ background:#FBE0E3; color:#A82E40; }
+.pill-blue{ background:#E1E4F5; color:var(--press-blue); }
+
+/* ---------- buttons ---------- */
+.btn{
+  font-family:'Archivo',sans-serif; font-weight:700; font-size:.78rem; letter-spacing:.02em;
+  padding:.55rem 1rem; border-radius:.4rem; display:inline-flex; align-items:center; gap:.45rem;
+  transition:opacity .15s, transform .1s;
+}
+.btn:active{ transform:translateY(1px); }
+.btn-primary{ background:var(--press-blue); color:#fff; }
+.btn-primary:hover{ opacity:.9; }
+.btn-ghost{ background:transparent; color:var(--ink); border:1px solid var(--line); }
+.btn-ghost:hover{ background:#fff; }
+.btn-danger{ background:var(--voided-coral); color:#fff; }
+
+/* ---------- job ticket card (signature element) ---------- */
+.ticket{
+  position:relative;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:.4rem;
+  padding:.9rem .95rem .85rem;
+  margin-bottom:.7rem;
+  cursor:grab;
+}
+.ticket .tab{
+  position:absolute; top:-1px; left:.7rem; right:.7rem; height:5px;
+  border-radius:0 0 3px 3px;
+}
+.ticket::before, .ticket::after{
+  content:''; position:absolute; width:11px; height:11px; background:var(--paper);
+  border:1px solid var(--line); border-radius:50%; top:50%; transform:translateY(-50%);
+}
+.ticket::before{ left:-6px; }
+.ticket::after{ right:-6px; }
+.ticket .job-id{ font-family:'IBM Plex Mono',monospace; font-size:.68rem; color:var(--slate); }
+.ticket .job-title{ font-weight:600; font-size:.86rem; margin-top:.15rem; }
+.ticket .job-meta{ font-size:.72rem; color:var(--slate); margin-top:.5rem; display:flex; justify-content:space-between; align-items:center; }
+
+/* ---------- kanban ---------- */
+.kanban-col{ min-width:230px; flex:1 0 230px; }
+.kanban-col-head{ font-family:'Archivo',sans-serif; font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--slate); padding:.4rem .2rem .6rem; display:flex; justify-content:space-between; }
+.kanban-drop{ min-height:60px; border-radius:.4rem; transition:background .15s; }
+.kanban-drop.drag-over{ background:#E1E4F5; }
+
+/* ---------- table ---------- */
+table.data-table{ width:100%; border-collapse:collapse; font-size:.84rem; }
+table.data-table th{
+  text-align:left; font-family:'Archivo',sans-serif; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--slate); font-weight:700; padding:.6rem .8rem; border-bottom:1px solid var(--line);
+}
+table.data-table td{ padding:.65rem .8rem; border-bottom:1px solid var(--line); }
+table.data-table tbody tr:hover{ background:#FAFAF8; }
+table.data-table tbody tr:last-child td{ border-bottom:none; }
+
+/* ---------- low stock bar ---------- */
+.stock-bar{ height:6px; border-radius:99px; background:#EAEAE6; overflow:hidden; }
+.stock-bar > div{ height:100%; border-radius:99px; }
+
+/* ---------- modal ---------- */
+.modal-backdrop{ position:fixed; inset:0; background:rgba(23,24,28,.45); z-index:50; display:flex; align-items:center; justify-content:center; }
+.modal-box{ background:#fff; border-radius:.6rem; max-width:32rem; width:92%; max-height:88vh; overflow-y:auto; }
+
+/* ---------- scrollbar ---------- */
+::-webkit-scrollbar{ width:9px; height:9px; }
+::-webkit-scrollbar-thumb{ background:#D5D7CF; border-radius:99px; }
+::-webkit-scrollbar-track{ background:transparent; }
+
+/* ---------- tabs ---------- */
+.tab-btn{ font-family:'Archivo',sans-serif; font-size:.78rem; font-weight:700; padding:.55rem .2rem; color:var(--slate); border-bottom:2px solid transparent; }
+.tab-btn.active{ color:var(--ink); border-bottom-color:var(--press-blue); }
+
+@media (max-width: 900px){
+  #sidebar-root{ width:0; overflow:hidden; }
+  .main-shell{ margin-left:0 !important; }
+}
